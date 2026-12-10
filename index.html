@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>এজেন্ট লিস্ট</title>
+<meta name="claude:search" content="A searchable, filterable agent directory for a betting platform. Visitors search by name, ID or number, filter by payment method and status, save favourites, contact agents via WhatsApp, Telegram or call, and add new agents. Dark and light themes, mobile friendly.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--surf:#fff;--ink:#0f1b33;--mute:#5b6882;--line:#e1e6f0;--brand:#1a4fd6;--brand2:#e8eeff;--gold:#c98a00;--ok:#12935a;--off:#98a2b8;--shadow:0 1px 2px rgba(15,27,51,.06),0 8px 24px rgba(15,27,51,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1122;--surf:#121c33;--ink:#e9eefb;--mute:#93a0bd;--line:#223055;--brand:#6c93ff;--brand2:#18284d;--gold:#f0b429;--ok:#35d08a;--off:#5d6b8c;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#0a1122;--surf:#121c33;--ink:#e9eefb;--mute:#93a0bd;--line:#223055;--brand:#6c93ff;--brand2:#18284d;--gold:#f0b429;--ok:#35d08a;--off:#5d6b8c;--shadow:0 1px 2px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surf);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surf);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{font-family:Sora,sans-serif;font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px;flex:1}
+.logo i{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+button,input,select{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+h1{font-family:Sora,sans-serif;font-size:clamp(22px,4vw,32px);margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:22px}.stat span{color:var(--mute);font-size:13px}
+.tools{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px;box-shadow:var(--shadow);position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4}
+.search{position:relative}.search input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px 0 42px}
+.search svg{position:absolute;left:13px;top:13px;width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;margin-left:auto}
+.count{color:var(--mute);font-size:14px;margin:16px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.top{display:flex;gap:12px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;background:var(--brand2);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none;position:relative}
+.av::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;border:2px solid var(--surf);background:var(--off)}
+.av.on::after{background:var(--ok)}
+.nm{font-weight:700;font-size:16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ver{font-size:12px;color:var(--ok);font-weight:600}
+.meta{color:var(--mute);font-size:13px}
+.fav{margin-left:auto;background:none;border:0;cursor:pointer;font-size:22px;color:var(--off);padding:6px}
+.fav[aria-pressed="true"]{color:var(--gold)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--brand2);color:var(--brand);font-weight:600}
+.info{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}
+.info b{color:var(--ink)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acts a,.acts button{display:grid;place-items:center;text-decoration:none;text-align:center;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:42px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.acts a.wa{background:#1fa855;border-color:#1fa855;color:#fff}.acts a.tg{background:#2a8fd6;border-color:#2a8fd6;color:#fff}
+.empty{text-align:center;padding:50px 10px;color:var(--mute);background:var(--surf);border:1px dashed var(--line);border-radius:16px}
+.more{display:block;margin:20px auto 0}
+.note{margin-top:28px;font-size:13px;color:var(--mute);background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px}
+dialog{border:0;border-radius:18px;padding:0;width:min(480px,94vw);background:var(--surf);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,10,25,.6)}
+.fm{padding:20px;display:grid;gap:12px}.fm h2{margin:0;font-family:Sora,sans-serif;font-size:20px}
+.fm label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.fm input,.fm select{width:100%;margin:0;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+.err{color:#d6334a;font-size:13px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.show{opacity:1}
+@media (max-width:520px){.stats .stat b{font-size:18px}.logo span{display:none}}
+[hidden]{display:none!important}
+.adminbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--brand2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.adminbar b{margin-right:auto;color:var(--brand)}
+.adm{margin-top:-2px;border-top:1px dashed var(--line);padding-top:10px}
+.warn{color:#d6334a!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.adminc{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.adminc b{display:block}.adminc span{color:var(--mute);font-size:14px}.adminc .btn{text-decoration:none;display:grid;place-items:center;background:#1fa855;border-color:#1fa855;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog{max-height:92vh;overflow:auto}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo"><i>★</i><span>Agent Directory</span></div>
+  <button class="btn" id="theme" aria-label="থিম পরিবর্তন">◐</button>
+  <button class="btn" id="adminBtn" hidden>অ্যাডমিন</button>
+  <button class="btn pri" id="cmpBtn">⚠ অভিযোগ জানান</button>
+</div></header>
+
+<main>
+  <h1>এজেন্ট লিস্ট</h1>
+  <p class="sub">নাম, আইডি বা নম্বর দিয়ে খুঁজুন। লেনদেনের আগে এজেন্টের তথ্য নিজে যাচাই করুন।</p>
+
+  <div class="adminc"><div><b>Admin : Ariyan Mirza</b><span>WhatsApp: +63 945 112 2762</span></div><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/639451122762?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20Admin%20Ariyan%20Mirza%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20Agent%20Directory%20%E0%A6%A5%E0%A7%87%E0%A6%95%E0%A7%87%20%E0%A6%AF%E0%A7%8B%E0%A6%97%E0%A6%BE%E0%A6%AF%E0%A7%8B%E0%A6%97%20%E0%A6%95%E0%A6%B0%E0%A6%9B%E0%A6%BF%E0%A5%A4">WhatsApp এ মেসেজ করুন</a></div>
+  <section class="stats" aria-label="সারসংক্ষেপ">
+    <div class="stat"><b id="sTotal">0</b><span>মোট এজেন্ট</span></div>
+    <div class="stat"><b id="sOn">0</b><span>এখন অনলাইন</span></div>
+    <div class="stat"><b id="sVer">0</b><span>ভেরিফাইড</span></div>
+  </section>
+
+  <div class="adminbar" id="adminbar" hidden><b>অ্যাডমিন মোড <small id="liveSt" class="meta"></small></b><button class="btn" id="aNew">+ নতুন</button><button class="btn" id="aSync">লাইভ সেভ</button><button class="btn pri" id="aPub">প্রকাশের কোড কপি</button><button class="btn" id="aExp">CSV কপি</button><button class="btn" id="aImp">CSV ইমপোর্ট</button><button class="btn" id="aRst">ডেমো ডেটা রিসেট</button></div>
+  <section class="tools">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" type="search" placeholder="এজেন্টের নাম, আইডি বা নম্বর লিখুন" autocomplete="off" aria-label="এজেন্ট খুঁজুন">
+    </div>
+    <div class="row" id="methods" role="group" aria-label="পেমেন্ট মাধ্যম"></div>
+    <div class="row">
+      <button class="chip" data-f="on" aria-pressed="false">অনলাইন</button>
+      <button class="chip" data-f="ver" aria-pressed="false">ভেরিফাইড</button>
+      <button class="chip" data-f="fav" aria-pressed="false">★ ফেভারিট</button>
+      <select id="sort" aria-label="সাজান">
+        <option value="rating">রেটিং অনুযায়ী</option>
+        <option value="name">নাম (A–Z)</option>
+        <option value="new">নতুন আগে</option>
+      </select>
+    </div>
+  </section>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="list"></div>
+  <button class="btn more" id="more" hidden>আরও দেখুন</button>
+
+  <p class="note"><b>সতর্কতা:</b> কোনো এজেন্টের বিরুদ্ধে অভিযোগ থাকলে "⚠ অভিযোগ জানান" বাটনে চাপুন; অভিযোগ সরাসরি অ্যাডমিন Ariyan Mirza-র WhatsApp (+63 945 112 2762)-এ যাবে। লেনদেনের আগে এজেন্টের পরিচয় নিজে যাচাই করুন, কেউ আগাম টাকা, OTP বা পাসওয়ার্ড চাইলে সতর্ক থাকুন। জুয়া ঝুঁকিপূর্ণ ও আসক্তি তৈরি করতে পারে; ১৮+ এবং আপনার এলাকার আইন মেনে চলুন।</p>
+</main>
+
+<dialog id="dlg"><form class="fm" id="form" method="dialog" novalidate>
+  <h2 id="fh">নতুন এজেন্ট যোগ করুন</h2>
+  <label>এজেন্টের নাম<input name="name" required maxlength="40"></label>
+  <label>এজেন্ট আইডি<input name="id" required maxlength="20" placeholder="যেমন AG-1050"></label>
+  <label>ফোন / WhatsApp নম্বর<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX বা +63…"></label>
+  <label>ইমেইল (ঐচ্ছিক)<input name="email" type="email" maxlength="60" placeholder="name@gmail.com"></label>
+  <label>Telegram ইউজারনেম (ঐচ্ছিক)<input name="tg" maxlength="32" placeholder="username"></label>
+  <label>কাজের সময় (ঐচ্ছিক)<input name="hours" maxlength="30" placeholder="১০ AM – ১২ AM"></label>
+  <label>প্রধান পেমেন্ট মাধ্যম<select name="method"><option value="">নির্ধারিত নয়</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select></label>
+  <div class="err" id="err"></div>
+  <div class="row"><button class="btn" type="button" id="cancel">বাতিল</button><button class="btn pri" type="submit" style="margin-left:auto">সংরক্ষণ করুন</button></div>
+</form></dialog>
+<dialog id="cmpDlg"><form class="fm" id="cmpForm" method="dialog"><h2>অভিযোগ জানান</h2>
+<p class="meta" style="margin:0">আপনার অভিযোগ সরাসরি অ্যাডমিন <b>Ariyan Mirza</b>-এর WhatsApp (<b>+63 945 112 2762</b>)-এ পৌঁছাবে। * চিহ্নিত ঘর আবশ্যক।</p>
+<label>এজেন্টের নাম / আইডি *<input id="cAg" maxlength="80" list="agList" autocomplete="off"><datalist id="agList"></datalist></label>
+<label>অভিযোগের ধরন *<select id="cType"><option>টাকা নিয়ে সেবা দেয়নি</option><option>প্রতারণা / ভুয়া এজেন্ট</option><option>বেশি চার্জ চেয়েছে</option><option>দেরিতে সেবা দিয়েছে</option><option>খারাপ আচরণ</option><option>অন্যান্য</option></select></label>
+<div class="two"><label>লেনদেনের পরিমাণ<input id="cAmt" maxlength="20" inputmode="numeric" placeholder="যেমন 5000"></label><label>ঘটনার তারিখ<input id="cDate" type="date"></label></div>
+<label>ট্রানজেকশন আইডি (ঐচ্ছিক)<input id="cTrx" maxlength="40"></label>
+<label>বিস্তারিত বিবরণ *<textarea id="cDet" rows="4" maxlength="600" placeholder="কী ঘটেছে, কখন ও কীভাবে — সংক্ষেপে লিখুন" style="width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px"></textarea></label>
+<label>আপনার নাম / নম্বর (ঐচ্ছিক)<input id="cMe" maxlength="40"></label>
+<p class="meta" style="margin:0">📎 WhatsApp চ্যাট খুললে পেমেন্টের স্ক্রিনশট বা প্রমাণ সংযুক্ত করুন, এতে দ্রুত ব্যবস্থা নেওয়া যায়।</p>
+<div class="err" id="cErr"></div><div class="row"><button class="btn" type="button" id="cCancel">বাতিল</button><button class="btn" type="button" id="cCopy" style="margin-left:auto">কপি</button><a class="btn pri" id="cSend" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">WhatsApp এ পাঠান</a></div></form></dialog>
+<dialog id="pinDlg"><form class="fm" id="pinForm" method="dialog"><h2 id="pinH">অ্যাডমিন লগইন</h2><label>পাসওয়ার্ড<input type="password" id="pin" maxlength="64" autocomplete="off"></label><div class="err" id="pinErr"></div><div class="row"><button class="btn" type="button" id="pinCancel">বাতিল</button><button class="btn pri" type="submit" style="margin-left:auto">চালিয়ে যান</button></div></form></dialog>
+<dialog id="csvDlg"><form class="fm" id="csvForm" method="dialog"><h2>CSV ইমপোর্ট</h2><p class="meta" style="margin:0">প্রতি লাইনে: নাম,আইডি,ফোন,telegram,মাধ্যম,সময়</p><textarea id="csvTa" rows="7" style="width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px"></textarea><div class="err" id="csvErr"></div><div class="row"><button class="btn" type="button" id="csvCancel">বাতিল</button><button class="btn pri" type="submit" style="margin-left:auto">ইমপোর্ট করুন</button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const sample=[
+["Rafi Chowdhury","AG-1001","+639451122856","exefarhan64@gmail.com"],
+["Arosh Chowdhury","AG-1002","01908750084","aroshchowdhury697@gmail.com"],
+["Arman Shorif","AG-1003","01806390026","armanshorif2226@gmail.com"],
+["Hradoy Khan","AG-1004","01813100254","hradoykhan390026@gmail.com"],
+["Nabil Khan","AG-1005","01898651877","nabilkhan0099889@gmail.com"],
+["Baulalhok","AG-1006","01870232829","baulalhok@gmail.com"],
+["Salman Mirza","AG-1007","01410274365","salmanmirza7373@gmail.com"],
+["Leza Chowdhury","AG-1008","01409167327","lezachowdhury4556@gmail.com"]
+].map((a,i)=>({name:a[0],id:a[1],phone:a[2],email:a[3],tg:"",method:"",rating:null,online:false,ver:false,deals:null,t:i}));
+const PUBLISHED=[];let db=null,remote=new Map(),ready=false,firstSnap=true,isEd=false;
+const ADMIN_HASH="cc646d4311fa8d215a265aaf9acdee4d40237ab14edac8ffc69c7b400b51e2cd";
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+function baseline(){return (PUBLISHED.length?PUBLISHED:sample).map(x=>({...x}))}
+function loadData(){return baseline()}
+let data=loadData(),admin=false,editing=null,favs=new Set(),methodSel="all",flags={on:false,ver:false,fav:false},shown=9;
+try{favs=new Set(JSON.parse(localStorage.getItem("favs")||"[]"))}catch(e){}
+const $=s=>document.querySelector(s),list=$("#list");
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toE164=p=>{p=String(p).trim();const d=p.replace(/\D/g,"");if(p.startsWith("+"))return d;if(d.startsWith("00"))return d.slice(2);if(d.startsWith("880"))return d;return "880"+d.replace(/^0/,"")};
+const fmtPh=p=>{const d=toE164(p);if(d.startsWith("880")&&d.length===13)return "0"+d.slice(3);return "+"+d.replace(/^(63)(\d{3})(\d{3})(\d+)$/,"$1 $2 $3 $4")};
+const validPh=p=>{p=String(p).trim();const n=toE164(p).length;return /^\+?[\d\s-]+$/.test(p)&&n>=10&&n<=15};
+
+function methods(){const m=["all",...new Set(data.map(d=>d.method).filter(Boolean))];
+ $("#methods").innerHTML=m.map(x=>`<button class="chip" data-m="${x}" aria-pressed="${x===methodSel}">${x==="all"?"সব মাধ্যম":x}</button>`).join("");$("#methods").hidden=m.length<2}
+function filtered(){
+ const q=$("#q").value.trim().toLowerCase();
+ let r=data.filter(d=>(!q||[d.name,d.id,d.phone,d.email||""].some(v=>v.toLowerCase().includes(q)))&&(methodSel==="all"||d.method===methodSel)&&(!flags.on||d.online)&&(!flags.ver||d.ver)&&(!flags.fav||favs.has(d.id)));
+ const s=$("#sort").value;
+ r.sort((a,b)=>s==="name"?a.name.localeCompare(b.name,"bn"):s==="new"?b.t-a.t:b.rating-a.rating);
+ return r}
+function render(){
+ const r=filtered();
+ $("#sTotal").textContent=bn(data.length);$("#sOn").textContent=bn(data.filter(d=>d.online).length);$("#sVer").textContent=bn(data.filter(d=>d.ver).length);
+ $("#count").textContent=bn(r.length)+" জন এজেন্ট পাওয়া গেছে";
+ list.innerHTML=r.length?r.slice(0,shown).map(d=>`
+ <article class="card"><div class="top"><div class="av ${d.online?"on":""}">${esc(d.name[0])}</div>
+  <div><div class="nm">${esc(d.name)}${d.ver?'<span class="ver">✔ ভেরিফাইড</span>':""}${(d.reports||0)>=3?'<span class="ver warn">⚠ রিপোর্টেড</span>':""}</div><div class="meta">${esc(d.id)} · ${d.online?"অনলাইন":"অফলাইন"}</div></div>
+  <button class="fav" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="ফেভারিট">★</button></div>
+  <div class="tags">${d.method?`<span class="tag">${esc(d.method)}</span>`:""}${d.rating?`<span class="tag">⭐ ${bn(d.rating)}</span>`:""}<span class="tag">WhatsApp এজেন্ট</span></div>
+  <div class="info"><span>${d.deals?`লেনদেন <b>${bn(d.deals)}</b>`:"যোগাযোগ নম্বর"}</span><span>${esc(fmtPh(d.phone))}</span></div>${d.hours?`<div class="meta">🕒 ${esc(d.hours)}</div>`:""}${d.email?`<div class="meta">✉ <a href="mailto:${esc(d.email)}" style="color:inherit">${esc(d.email)}</a></div>`:""}
+  <div class="acts"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${toE164(d.phone)}">WhatsApp</a>
+  ${d.tg?`<a class="tg" target="_blank" rel="noopener" href="https://t.me/${encodeURIComponent(d.tg)}">Telegram</a>`:`<a aria-disabled="true" style="opacity:.4;pointer-events:none">Telegram</a>`}
+  <a href="tel:+${toE164(d.phone)}">কল</a><button data-copy="${esc(d.id)}">আইডি কপি</button><button data-share="${esc(d.id)}">শেয়ার</button><button data-report="${esc(d.id)}">⚠ অভিযোগ</button></div>${admin?`<div class="acts adm"><button data-edit="${esc(d.id)}">এডিট</button><button data-del="${esc(d.id)}">মুছুন</button><button data-tv="${esc(d.id)}">${d.ver?"ভেরিফাই বাদ":"ভেরিফাই"}</button><button data-to="${esc(d.id)}">${d.online?"অফলাইন":"অনলাইন"}</button></div>`:""}</article>`).join(""):
+ `<div class="empty" style="grid-column:1/-1"><b>কোনো এজেন্ট পাওয়া যায়নি</b><br>অন্য নাম বা নম্বর দিয়ে খুঁজুন, অথবা ফিল্টার বাদ দিন।</div>`;
+ $("#more").hidden=r.length<=shown}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
+let tm;$("#q").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{shown=9;render()},120)});
+$("#sort").onchange=()=>{shown=9;render()};
+$("#more").onclick=()=>{shown+=9;render()};
+document.addEventListener("click",e=>{
+ const c=e.target.closest("button,a");if(!c)return;
+ if(c.dataset.m){methodSel=c.dataset.m;shown=9;methods();render()}
+ if(c.dataset.f){flags[c.dataset.f]=!flags[c.dataset.f];c.setAttribute("aria-pressed",flags[c.dataset.f]);shown=9;render()}
+ if(c.dataset.fav){const k=c.dataset.fav;favs.has(k)?favs.delete(k):favs.add(k);try{localStorage.setItem("favs",JSON.stringify([...favs]))}catch(x){}render()}
+ if(c.dataset.copy){(navigator.clipboard?navigator.clipboard.writeText(c.dataset.copy):Promise.reject()).then(()=>toast("আইডি কপি হয়েছে"),()=>toast("কপি করা যায়নি"))}
+});
+const save=()=>{if(!admin)return;if(db){syncDb();return}try{localStorage.setItem("draft",JSON.stringify(data))}catch(e){}};
+const byId=id=>data.find(d=>d.id===id);
+const copy=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("কপি হয়েছে"),()=>toast("কপি করা যায়নি"));
+function openForm(a){if(!admin)return;editing=a||null;const f=$("#form"),el=f.elements;f.reset();$("#err").textContent="";$("#fh").textContent=a?"এজেন্ট এডিট করুন":"নতুন এজেন্ট যোগ করুন";
+ if(a){el.name.value=a.name;el.id.value=a.id;el.phone.value=a.phone;el.tg.value=a.tg||"";el.email.value=a.email||"";el.hours.value=a.hours||"";el.method.value=a.method}
+ $("#dlg").showModal()}
+const WA="639451122762";
+let REF="";const newRef=()=>{const d=new Date();REF="CMP-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};
+function cmpMsg(){const g=i=>$("#"+i).value.trim(),L=["🚨 *অভিযোগ — Agent Directory*","রেফারেন্স: "+REF,"────────────","👤 এজেন্ট: "+g("cAg"),"📌 ধরন: "+$("#cType").value];if(g("cAmt"))L.push("💰 পরিমাণ: "+g("cAmt"));if(g("cDate"))L.push("📅 তারিখ: "+g("cDate"));if(g("cTrx"))L.push("🧾 TrxID: "+g("cTrx"));L.push("📝 বিস্তারিত: "+g("cDet"),"🙋 অভিযোগকারী: "+(g("cMe")||"উল্লেখ নেই"),"📎 প্রমাণ (স্ক্রিনশট) এই চ্যাটে সংযুক্ত করছি।");return L.join("\\n")}
+function cmpUpd(){$("#cSend").href="https://wa.me/"+WA+"?text="+encodeURIComponent(cmpMsg())}
+function openCmp(a){["cAg","cDet","cMe","cAmt","cDate","cTrx"].forEach(i=>$("#"+i).value="");newRef();$("#agList").innerHTML=data.map(d=>`<option value="${esc(d.name+" ("+d.id+")")}">`).join("");if(a)$("#cAg").value=`${a.name} (${a.id})`;$("#cErr").textContent="";cmpUpd();$("#cmpDlg").showModal()}
+$("#cCopy").onclick=()=>{if(!$("#cAg").value.trim()||$("#cDet").value.trim().length<10){$("#cErr").textContent="এজেন্টের নাম/আইডি এবং কমপক্ষে ১০ অক্ষরের বিবরণ দিন।";return}copy(cmpMsg())};
+$("#cmpForm").addEventListener("input",cmpUpd);
+$("#cmpForm").addEventListener("submit",e=>e.preventDefault());
+$("#cCancel").onclick=()=>$("#cmpDlg").close();
+$("#cmpBtn").onclick=()=>openCmp();
+$("#cSend").addEventListener("click",e=>{if(!$("#cAg").value.trim()||$("#cDet").value.trim().length<10){e.preventDefault();$("#cErr").textContent="এজেন্টের নাম/আইডি এবং কমপক্ষে ১০ অক্ষরের বিবরণ দিন।";return}setTimeout(()=>{$("#cmpDlg").close();toast("WhatsApp খুলছে…")},300)});
+$("#aPub").onclick=()=>copy("const PUBLISHED="+JSON.stringify(data.map(({reports,...x})=>x))+";");
+const showAdm=()=>{$("#adminBtn").hidden=!isEd};showAdm();addEventListener("hashchange",showAdm);
+async function syncDb(){if(!db||!admin||!ready)return;const col=db.collection("agents"),key=id=>String(id).replace(/[^A-Za-z0-9_-]/g,"_"),ops=[],keep=new Set();
+ for(const a of data){const k=key(a.id),j=JSON.stringify(a);keep.add(k);if(remote.get(k)!==j)ops.push(col.doc(k).set(JSON.parse(j)))}
+ for(const k of remote.keys())if(!keep.has(k))ops.push(col.doc(k).delete());
+ if(!ops.length)return toast("কোনো পরিবর্তন নেই");
+ try{await Promise.all(ops);toast("লাইভ সেভ হয়েছে")}catch(e){toast("সেভ করা যায়নি (অনুমতি নেই)")}}
+$("#aSync").onclick=()=>db?syncDb():toast("লাইভ ডাটাবেস সংযুক্ত নেই");
+async function initLive(){if(typeof claude==="undefined")return;
+ try{const [u,d]=await Promise.all([claude.use("user"),claude.use("db")]);if(!d)return;db=d;isEd=u?await u.canEdit():false;
+  db.collection("agents").onSnapshot(snap=>{
+   if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+   remote=new Map(snap.docs.map(s=>[s.id,JSON.stringify(s.data())]));ready=true;
+   if(!snap.docs.length){if(isEd)$("#liveSt").textContent="● লাইভ (খালি — 'লাইভ সেভ' চাপুন)";return}
+   if(!admin||firstSnap)data=snap.docs.map(s=>s.data()).sort((a,b)=>(a.t||0)-(b.t||0));
+   firstSnap=false;methods();render()},()=>{});
+  if(isEd){$("#adminBtn").hidden=false}
+ }catch(e){}}
+initLive();$("#aNew").onclick=()=>openForm();
+const reported=new Set();
+document.addEventListener("click",e=>{const c=e.target.closest("button");if(!c)return;const D=c.dataset,a=byId(D.edit||D.del||D.tv||D.to||D.share||D.report);if(!a)return;
+ if(D.share){const t=`${a.name} (${a.id}) ${a.phone}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t)}
+ if(D.report)openCmp(a);
+ if(!admin)return;
+ if(D.edit)openForm(a);
+ if(D.del){if(D.arm){data=data.filter(x=>x!==a);save();methods();render();toast("মুছে ফেলা হয়েছে")}else{c.dataset.arm=1;c.textContent="নিশ্চিত?"}}
+ if(D.tv){a.ver=!a.ver;save();render()}
+ if(D.to){a.online=!a.online;save();render()}});
+const getPin=()=>{try{return localStorage.getItem("pin")}catch(e){return null}};
+$("#adminBtn").onclick=()=>{if(db&&!isEd&&!admin)return toast("শুধু মালিক বা এডিটর লাইভ ডেটা বদলাতে পারে");if(admin){admin=false;data=(db&&remote.size)?[...remote.values()].map(j=>JSON.parse(j)).sort((a,b)=>(a.t||0)-(b.t||0)):baseline();methods();$("#adminbar").hidden=true;$("#adminBtn").textContent="অ্যাডমিন";render();return}
+ $("#pinH").textContent=1?"অ্যাডমিন লগইন":"নতুন অ্যাডমিন পিন সেট করুন (কমপক্ষে ৪ অক্ষর)";$("#pinErr").textContent="";$("#pin").value="";$("#pinDlg").showModal()};
+$("#pinCancel").onclick=()=>$("#pinDlg").close();
+$("#pinForm").addEventListener("submit",async e=>{e.preventDefault();const p=await sha($("#pin").value),s=ADMIN_HASH;
+ if(!s){if(p.length<4)return $("#pinErr").textContent="কমপক্ষে ৪ অক্ষর দিন।";try{localStorage.setItem("pin",p)}catch(x){}}else if(p!==s)return $("#pinErr").textContent="ভুল পাসওয়ার্ড।";
+ if(db&&!isEd)return $("#pinErr").textContent="অনুমতি নেই।";admin=true;try{if(!db){const s=JSON.parse(localStorage.getItem("draft")||"null");if(Array.isArray(s)&&s.length)data=s}}catch(x){}$("#liveSt").textContent=db?"● লাইভ":"";methods();$("#pinDlg").close();$("#adminbar").hidden=false;$("#adminBtn").textContent="লগআউট";render();toast("অ্যাডমিন মোড চালু")});
+$("#aExp").onclick=()=>copy(["name,id,phone,telegram,method,hours",...data.map(d=>[d.name,d.id,d.phone,d.tg||"",d.method,d.hours||""].map(v=>String(v).replace(/,/g," ")).join(","))].join("\n"));
+$("#aImp").onclick=()=>{if(!admin)return;$("#csvErr").textContent="";$("#csvTa").value="";$("#csvDlg").showModal()};
+$("#csvCancel").onclick=()=>$("#csvDlg").close();
+$("#csvForm").addEventListener("submit",e=>{e.preventDefault();if(!admin)return;let n=0;
+ $("#csvTa").value.split(/\r?\n/).forEach(l=>{const[x,id,ph,tg,m,h]=l.split(",").map(s=>(s||"").trim());if(!x||!id||x.toLowerCase()==="name"||!validPh(ph||"")||data.some(d=>d.id.toLowerCase()===id.toLowerCase()))return;data.push({name:x,id,phone:ph,tg:(tg||"").replace(/^@/,""),method:m||"bKash",hours:h||"",rating:null,online:true,ver:false,deals:0,t:data.length});n++});
+ if(!n)return $("#csvErr").textContent="কোনো সঠিক লাইন পাওয়া যায়নি (ফোন 01XXXXXXXXX হতে হবে)।";save();$("#csvDlg").close();methods();render();toast(bn(n)+" জন যোগ হয়েছে")});
+$("#aRst").onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){data=baseline();save();b.dataset.arm="";b.textContent="ডেমো ডেটা রিসেট";methods();render();toast("রিসেট হয়েছে")}else{b.dataset.arm=1;b.textContent="নিশ্চিত? আবার ক্লিক করুন"}};
+$("#cancel").onclick=()=>$("#dlg").close();
+$("#form").addEventListener("submit",e=>{
+ e.preventDefault();if(!admin)return;const f=Object.fromEntries(new FormData(e.target));
+ const name=f.name.trim(),id=f.id.trim(),phone=f.phone.replace(/\s/g,"");
+ if(!name||!id)return $("#err").textContent="নাম ও আইডি দিন।";
+ if(!validPh(phone))return $("#err").textContent="সঠিক নম্বর দিন (01XXXXXXXXX অথবা দেশকোডসহ +63…)।";
+ if(data.some(d=>d.id.toLowerCase()===id.toLowerCase()&&d!==editing))return $("#err").textContent="এই আইডি আগেই আছে।";
+ {const o={name,id,phone,email:(f.email||"").trim(),tg:f.tg.trim().replace(/^@/,""),method:f.method,hours:f.hours.trim()};if(editing)Object.assign(editing,o);else data.push({...o,rating:null,online:true,ver:false,deals:0,t:data.length});}save();
+ e.target.reset();$("#dlg").close();methods();render();toast(editing?"আপডেট হয়েছে":"এজেন্ট যোগ হয়েছে");editing=null;
+});
+$("#theme").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue("--bg").trim()==="#0a1122";r.dataset.theme=d?"light":"dark"};
+methods();render();
+</script>
+</body>
+</html>
